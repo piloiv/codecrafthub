@@ -101,6 +101,14 @@ function nextId(courses) {
 // Middleware: parse JSON bodies
 app.use(express.json());
 
+// Serve static files (like index.html) from the current directory
+app.use(express.static(path.join(__dirname)));
+
+// Route for the root path to serve the dashboard
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 // Create a router for API endpoints
 const router = express.Router();
 
