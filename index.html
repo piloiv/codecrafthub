@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeCraftHub Dashboard</title>
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --primary-soft: rgba(139, 92, 246, 0.08);
+      --success: #F59E0B;
+      --danger: #EF4444;
+      --bg: #f7f5ff;
+      --surface: #ffffff;
+      --text: #141414;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #f9f5ff 0%, #fafafa 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(1200px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--primary);
+      letter-spacing: -0.05em;
+    }
+
+    header p {
+      margin: 1rem auto 0;
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .form-grid.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: rgba(139, 92, 246, 0.7);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+    }
+
+    button,
+    .icon-button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover,
+    .icon-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.95rem 1.25rem;
+      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.16);
+    }
+
+    .button-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+    }
+
+    .button-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 0.85rem 1rem;
+    }
+
+    .button-success {
+      background: var(--success);
+      color: #1f2937;
+      padding: 0.85rem 1rem;
+    }
+
+    .message {
+      display: none;
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(245, 158, 11, 0.12);
+      color: #92400e;
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.12);
+      color: #991b1b;
+    }
+
+    .course-list {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .course-card {
+      display: grid;
+      gap: 1rem;
+      background: #fff;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .course-header {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .course-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .chip.not-started { background: rgba(139, 92, 246, 0.12); color: #7c3aed; }
+    .chip.in-progress { background: rgba(59, 130, 246, 0.12); color: #1d4ed8; }
+    .chip.completed { background: rgba(34, 197, 94, 0.12); color: #15803d; }
+
+    .course-body {
+      display: grid;
+      gap: 0.75rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .course-meta {
+      display: grid;
+      gap: 0.5rem;
+      color: #374151;
+      font-size: 0.95rem;
+    }
+
+    .course-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .course-actions .icon-button {
+      min-width: 120px;
+      padding: 0.8rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .spinner-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.18);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .spinner-overlay.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 3rem;
+      height: 3rem;
+      border: 6px solid rgba(139, 92, 246, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal {
+      width: min(620px, 100%);
+      background: #fff;
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (min-width: 768px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .course-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .course-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CodeCraftHub: Your Learning Management Platform</h1>
+      <p>Manage courses with a lightweight dashboard that connects directly to the local backend API.</p>
+    </header>
+
+    <section class="card">
+      <div class="message" id="statusMessage"></div>
+
+      <form id="courseForm" class="form-grid">
+        <div class="form-group">
+          <label for="name">Course Name</label>
+          <input type="text" id="name" name="name" placeholder="Enter course name" required />
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="">Select status</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="target_date">Target Date</label>
+          <input type="date" id="target_date" name="target_date" required />
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4" placeholder="Short description" required></textarea>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1; display: flex; justify-content: flex-end;">
+          <button type="submit" class="button-primary">Add Course</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <h2 style="margin:0; font-size:1.4rem;">Courses</h2>
+        <small style="color:var(--muted);">Loaded from <strong>http://localhost:5000/api/courses</strong></small>
+      </div>
+      <div id="courseList" class="course-list"></div>
+    </section>
+
+    <footer>Local API dashboard - no database, all backend calls use JSON storage on the server.</footer>
+  </main>
+
+  <div class="spinner-overlay" id="spinnerOverlay" aria-hidden="true">
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </div>
+
+  <div class="modal-backdrop" id="editModalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <h2 id="editModalTitle">Edit Course</h2>
+      <form id="editCourseForm" class="form-grid">
+        <input type="hidden" id="editCourseId" />
+        <div class="form-group">
+          <label for="editName">Course Name</label>
+          <input type="text" id="editName" name="editName" required />
+        </div>
+        <div class="form-group">
+          <label for="editStatus">Status</label>
+          <select id="editStatus" name="editStatus" required>
+            <option value="">Select status</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editTargetDate">Target Date</label>
+          <input type="date" id="editTargetDate" name="editTargetDate" required />
+        </div>
+        <div class="form-group">
+          <label for="editDescription">Description</label>
+          <textarea id="editDescription" name="editDescription" rows="4" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="button-secondary" id="cancelEdit">Cancel</button>
+          <button type="submit" class="button-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = 'http://localhost:5000/api/courses';
+    const courseForm = document.getElementById('courseForm');
+    const editCourseForm = document.getElementById('editCourseForm');
+    const statusMessage = document.getElementById('statusMessage');
+    const spinnerOverlay = document.getElementById('spinnerOverlay');
+    const courseList = document.getElementById('courseList');
+    const editModalBackdrop = document.getElementById('editModalBackdrop');
+    const cancelEdit = document.getElementById('cancelEdit');
+
+    function setLoading(isLoading) {
+      spinnerOverlay.classList.toggle('visible', isLoading);
+    }
+
+    function showMessage(text, type = 'success') {
+      statusMessage.textContent = text;
+      statusMessage.className = `message visible ${type}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        statusMessage.className = 'message';
+      }, 4500);
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+      }).format(date);
+    }
+
+    function createStatusChip(status) {
+      const chip = document.createElement('span');
+      chip.className = 'chip ' + status.toLowerCase().replace(/\s+/g, '-');
+      chip.textContent = status;
+      return chip;
+    }
+
+    function renderCourses(courses) {
+      courseList.innerHTML = '';
+      if (!courses.length) {
+        const empty = document.createElement('div');
+        empty.style.padding = '2rem';
+        empty.style.textAlign = 'center';
+        empty.style.color = 'var(--muted)';
+        empty.textContent = 'No courses available. Add a new course above to get started.';
+        courseList.appendChild(empty);
+        return;
+      }
+
+      courses.forEach(course => {
+        const card = document.createElement('article');
+        card.className = 'course-card';
+
+        const header = document.createElement('div');
+        header.className = 'course-header';
+
+        const title = document.createElement('h3');
+        title.textContent = course.name;
+        header.appendChild(title);
+        header.appendChild(createStatusChip(course.status));
+
+        const body = document.createElement('div');
+        body.className = 'course-body';
+        const description = document.createElement('p');
+        description.textContent = course.description;
+        body.appendChild(description);
+
+        const metaGrid = document.createElement('div');
+        metaGrid.className = 'course-meta';
+        metaGrid.innerHTML = `
+          <div><strong>Target date:</strong> ${formatDate(course.target_date)}</div>
+          <div><strong>Created:</strong> ${formatDate(course.created_at)}</div>
+          <div><strong>ID:</strong> ${course.id}</div>
+        `;
+        body.appendChild(metaGrid);
+
+        const actions = document.createElement('div');
+        actions.className = 'course-actions';
+
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'icon-button button-secondary';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => openEditModal(course));
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'icon-button button-danger';
+        deleteButton.textContent = 'Remove';
+        deleteButton.addEventListener('click', () => removeCourse(course.id));
+
+        actions.append(editButton, deleteButton);
+        card.append(header, body, actions);
+        courseList.appendChild(card);
+      });
+    }
+
+    async function fetchCourses() {
+      setLoading(true);
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error(`Unable to load courses: ${response.status} ${response.statusText}`);
+        }
+        const courses = await response.json();
+        renderCourses(courses);
+      } catch (error) {
+        renderCourses([]);
+        showMessage(error.message || 'Failed to fetch courses.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function validateCourseData(data) {
+      const missingFields = [];
+      if (!data.name.trim()) missingFields.push('Name');
+      if (!data.description.trim()) missingFields.push('Description');
+      if (!data.target_date) missingFields.push('Target Date');
+      if (!data.status) missingFields.push('Status');
+      return missingFields;
+    }
+
+    async function addCourse(event) {
+      event.preventDefault();
+      const formData = new FormData(courseForm);
+      const course = {
+        name: formData.get('name').trim(),
+        description: formData.get('description').trim(),
+        target_date: formData.get('target_date'),
+        status: formData.get('status')
+      };
+
+      const missing = validateCourseData(course);
+      if (missing.length) {
+        showMessage(`Please fill in: ${missing.join(', ')}.`, 'error');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(course)
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to add course.');
+        }
+
+        showMessage('Course added successfully.', 'success');
+        courseForm.reset();
+        await fetchCourses();
+      } catch (error) {
+        showMessage(error.message || 'Unable to add course.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function openEditModal(course) {
+      document.getElementById('editCourseId').value = course.id;
+      document.getElementById('editName').value = course.name;
+      document.getElementById('editDescription').value = course.description;
+      document.getElementById('editTargetDate').value = course.target_date;
+      document.getElementById('editStatus').value = course.status;
+      editModalBackdrop.classList.add('visible');
+    }
+
+    function closeEditModal() {
+      editModalBackdrop.classList.remove('visible');
+      editCourseForm.reset();
+    }
+
+    async function saveCourseEdit(event) {
+      event.preventDefault();
+      const id = document.getElementById('editCourseId').value;
+      const course = {
+        name: document.getElementById('editName').value.trim(),
+        description: document.getElementById('editDescription').value.trim(),
+        target_date: document.getElementById('editTargetDate').value,
+        status: document.getElementById('editStatus').value
+      };
+
+      const missing = validateCourseData(course);
+      if (missing.length) {
+        showMessage(`Please fill in: ${missing.join(', ')}.`, 'error');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const response = await fetch(`${apiUrl}/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(course)
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to update course.');
+        }
+
+        showMessage('Course updated successfully.', 'success');
+        closeEditModal();
+        await fetchCourses();
+      } catch (error) {
+        showMessage(error.message || 'Unable to update course.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function removeCourse(courseId) {
+      const confirmed = confirm('Remove this course? This action cannot be undone.');
+      if (!confirmed) return;
+      setLoading(true);
+      try {
+        const response = await fetch(`${apiUrl}/${courseId}`, {
+          method: 'DELETE'
+        });
+
+        if (!response.ok && response.status !== 204) {
+          const result = await response.json();
+          throw new Error(result.error || 'Failed to remove course.');
+        }
+
+        showMessage('Course removed successfully.', 'success');
+        await fetchCourses();
+      } catch (error) {
+        showMessage(error.message || 'Unable to remove course.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    courseForm.addEventListener('submit', addCourse);
+    editCourseForm.addEventListener('submit', saveCourseEdit);
+    cancelEdit.addEventListener('click', closeEditModal);
+    editModalBackdrop.addEventListener('click', event => {
+      if (event.target === editModalBackdrop) closeEditModal();
+    });
+
+    fetchCourses();
+  </script>
+</body>
+</html>
